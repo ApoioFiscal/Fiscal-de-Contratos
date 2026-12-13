@@ -1,7 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
-import { useParams, useNavigate } from "react-router";
+import { useParams } from "react-router";
 import {
-  ArrowLeft,
   LayoutDashboard,
   FileText,
   AlertCircle,
@@ -29,7 +28,6 @@ type Tab = "dashboard" | "contratos";
 
 export function SecretariatDetail() {
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<Tab>("dashboard");
   const [expandedId, setExpandedId] = useState<number | null>(null);
 
@@ -110,10 +108,6 @@ export function SecretariatDetail() {
   if (!secretariat) {
     return (
       <div className="max-w-7xl mx-auto space-y-6">
-        <button onClick={() => navigate("/secretarias")} className="flex items-center gap-2 text-slate-500 hover:text-slate-900 transition-colors text-sm font-medium">
-          <ArrowLeft className="w-4 h-4" />
-          Voltar para Setores e Secretarias
-        </button>
         <p className="text-slate-500">Secretaria não encontrada no banco de dados.</p>
       </div>
     );
@@ -126,17 +120,14 @@ export function SecretariatDetail() {
 
   return (
     <div className="max-w-7xl mx-auto space-y-6">
-      <button onClick={() => navigate("/secretarias")} className="flex items-center gap-2 text-slate-500 hover:text-slate-900 transition-colors text-sm font-medium">
-        <ArrowLeft className="w-4 h-4" />
-        Voltar para Setores e Secretarias
-      </button>
-
       {/* Header */}
       <div>
         <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
           {secretariat.nome}
+          {secretariat.sigla && (
+            <span className="ml-2 font-medium text-slate-400">{secretariat.sigla}</span>
+          )}
         </h1>
-        <p className="text-sm text-slate-500 mt-1">Sigla: {secretariat.sigla}</p>
       </div>
 
       {error && (
