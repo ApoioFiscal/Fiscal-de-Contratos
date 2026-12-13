@@ -372,10 +372,12 @@ export function Secretariats() {
   );
 
   // Resumo exibido no topo da tela (sempre com os totais, não com o filtro de busca).
-  const totalSecretarias = secretariats.filter((s) => s.tipo === "SECRETARIA").length;
-  const totalSetores = secretariats.filter((s) => s.tipo === "SETOR").length;
-  const totalComResponsavel = secretariats.filter((s) => responsavelDoSetor(s.id)).length;
-  const totalSemResponsavel = secretariats.length - totalComResponsavel;
+  // O Gabinete fica fora das contagens para os números fecharem com as duas primeiras colunas.
+  const unidadesResumo = secretariats.filter((s) => s.tipo !== "GABINETE");
+  const totalSecretarias = unidadesResumo.filter((s) => s.tipo === "SECRETARIA").length;
+  const totalSetores = unidadesResumo.filter((s) => s.tipo === "SETOR").length;
+  const totalComResponsavel = unidadesResumo.filter((s) => responsavelDoSetor(s.id)).length;
+  const totalSemResponsavel = unidadesResumo.length - totalComResponsavel;
 
   const resumo = [
     {
