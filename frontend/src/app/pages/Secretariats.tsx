@@ -9,10 +9,15 @@ import {
   ChevronRight,
   Pencil,
   AlertCircle,
+  Network,
+  UserCheck,
+  UserX,
 } from "lucide-react";
+import { toast } from "sonner";
 import { apiRequest, ApiError } from "@/services/api";
 import type { TipoSetor } from "@/types/auth";
 import { ConfirmDialog } from "@/app/components/ConfirmDialog";
+import { Toaster } from "@/app/components/ui/sonner";
 
 const TIPO_SETOR_LABEL: Record<TipoSetor, string> = {
   GABINETE: "Gabinete",
@@ -184,6 +189,9 @@ export function Secretariats() {
       setNewSecretariatSigla("");
       setNewSecretariatTipo("SECRETARIA");
       setIsAddSecretariatModalOpen(false);
+      toast.success("Unidade criada", {
+        description: `${novoSetor.nome || "A nova unidade"} foi adicionada.`,
+      });
     } catch (error) {
       console.error("Erro ao criar secretaria:", error);
       setSecretariatError(mensagemDeErro(error, "Não foi possível criar a unidade."));
@@ -226,6 +234,9 @@ export function Secretariats() {
       setUsuarios([...usuarios, normalizarUsuario(novoUsuario)]);
       setNewSecretary({ name: "", email: "", senha: "", secretariatId: "" });
       setIsAddSecretaryModalOpen(false);
+      toast.success("Responsável cadastrado", {
+        description: `${novoUsuario.nome || newSecretary.name.trim()} foi vinculado ao setor.`,
+      });
     } catch (error) {
       console.error("Erro ao criar secretário:", error);
       setSecretaryError(mensagemDeErro(error, "Não foi possível criar o secretário."));
@@ -244,9 +255,11 @@ export function Secretariats() {
       if (exclusao.tipo === "setor") {
         await apiRequest(`/setores/${exclusao.id}`, { method: "DELETE" });
         setSecretariats((atuais) => atuais.filter((s) => String(s.id) !== String(exclusao.id)));
+        toast.success("Setor excluído", { description: exclusao.nome });
       } else {
         await apiRequest(`/usuarios/${exclusao.id}`, { method: "DELETE" });
         setUsuarios((atuais) => atuais.filter((u) => String(u.id) !== String(exclusao.id)));
+        toast.success("Responsável excluído", { description: exclusao.nome });
       }
       setExclusao(null);
     } catch (error) {
@@ -336,6 +349,7 @@ export function Secretariats() {
             : u
         )
       );
+      toast.success("Dados atualizados", { description: edicao.nome.trim() });
       setEdicao(null);
     } catch (error) {
       console.error("Erro ao atualizar responsável:", error);
@@ -356,6 +370,40 @@ export function Secretariats() {
       s.nome?.toLowerCase().includes(search.toLowerCase()) ||
       s.email?.toLowerCase().includes(search.toLowerCase())
   );
+
+  // Resumo exibido no topo da tela (sempre com os totais, não com o filtro de busca).
+  const totalSecretarias = secretariats.filter((s) => s.tipo === "SECRETARIA").length;
+  const totalSetores = secretariats.filter((s) => s.tipo === "SETOR").length;
+  const totalComResponsavel = secretariats.filter((s) => responsavelDoSetor(s.id)).length;
+  const totalSemResponsavel = secretariats.length - totalComResponsavel;
+
+  const resumo = [
+    {
+      label: "Secretarias",
+      value: totalSecretarias,
+      icon: Building2,
+      iconClass: "bg-emerald-50 text-emerald-600",
+    },
+    {
+      label: "Setores administrativos",
+      value: totalSetores,
+      icon: Network,
+      iconClass: "bg-blue-50 text-blue-600",
+    },
+    {
+      label: "Responsáveis cadastrados",
+      value: totalComResponsavel,
+      icon: UserCheck,
+      iconClass: "bg-violet-50 text-violet-600",
+    },
+    {
+      label: "Sem responsável",
+      value: totalSemResponsavel,
+      icon: UserX,
+      iconClass:
+        totalSemResponsavel > 0 ? "bg-amber-50 text-amber-600" : "bg-slate-100 text-slate-400",
+    },
+  ];
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto">
@@ -394,6 +442,24 @@ export function Secretariats() {
             </button>
           )}
         </div>
+      </div>
+
+      {/* Resumo */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {resumo.map((item) => (
+          <div
+            key={item.label}
+            className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4"
+          >
+            <div className={`p-3 rounded-xl shrink-0 ${item.iconClass}`}>
+              <item.icon className="w-5 h-5" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-2xl font-bold text-slate-800 leading-tight">{item.value}</p>
+              <p className="text-xs font-medium text-slate-500">{item.label}</p>
+            </div>
+          </div>
+        ))}
       </div>
 
       {erroGeral && (
@@ -908,6 +974,8 @@ export function Secretariats() {
         onConfirmar={() => void confirmarExclusao()}
         onCancelar={() => setExclusao(null)}
       />
+
+      <Toaster position="top-right" richColors closeButton />
     </div>
   );
 }
