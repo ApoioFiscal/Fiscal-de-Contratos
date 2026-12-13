@@ -125,7 +125,10 @@ export function SecretariatDetail() {
         <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
           {secretariat.nome}
           {secretariat.sigla && (
-            <span className="ml-2 font-medium text-slate-400">{secretariat.sigla}</span>
+            <>
+              {" "}
+              <span className="font-medium text-slate-400">{secretariat.sigla}</span>
+            </>
           )}
         </h1>
       </div>
