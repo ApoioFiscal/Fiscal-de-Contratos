@@ -8,7 +8,6 @@ import {
   Trash2,
   ChevronRight,
   Pencil,
-  Lock,
   AlertCircle,
 } from "lucide-react";
 import { apiRequest, ApiError } from "@/services/api";
@@ -469,7 +468,6 @@ export function Secretariats() {
               <table className="w-full text-left text-sm">
                 <thead>
                   <tr className="border-b border-slate-200 text-slate-500">
-                    <th className="pb-3 font-medium">ID</th>
                     <th className="pb-3 font-medium">Nome</th>
                     <th className="pb-3 font-medium">Tipo</th>
                     <th className="pb-3 font-medium">Responsável Vinculado</th>
@@ -486,20 +484,11 @@ export function Secretariats() {
                         className="hover:bg-slate-50 transition-colors group cursor-pointer"
                         onClick={() => navigate(`/secretarias/${sec.id}`)}
                       >
-                        <td className="py-4 text-slate-500">{String(sec.id).substring(0, 8)}</td>
                         <td className="py-4 font-medium text-slate-900">
                           <div className="flex items-center gap-2">
                             {sec.nome}{" "}
                             {sec.sigla && (
                               <span className="text-slate-400 font-normal text-xs">({sec.sigla})</span>
-                            )}
-                            {raiz && (
-                              <span
-                                title="Setor raiz do sistema — não pode ser excluído"
-                                className="inline-flex items-center gap-1 text-[10px] font-medium text-slate-400 bg-slate-100 rounded-full px-2 py-0.5"
-                              >
-                                <Lock className="w-3 h-3" /> raiz
-                              </span>
                             )}
                             <ChevronRight className="w-4 h-4 text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity" />
                           </div>
@@ -567,7 +556,7 @@ export function Secretariats() {
                   })}
                   {filteredSecretariats.length === 0 && (
                     <tr>
-                      <td colSpan={5} className="py-8 text-center text-slate-500">
+                      <td colSpan={4} className="py-8 text-center text-slate-500">
                         {carregando ? "Carregando..." : "Nenhum setor ou secretaria encontrado."}
                       </td>
                     </tr>
