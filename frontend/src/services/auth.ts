@@ -115,6 +115,26 @@ export function encerrarSessao(): void {
   localStorage.removeItem(LEGACY_ROLE_KEY);
 }
 
+function lerUsuarioArmazenado(): Partial<UsuarioAutenticado> | null {
+  try {
+    const raw = localStorage.getItem(AUTH_USER_KEY);
+
+    if (!raw) {
+      return null;
+    }
+
+    const parsed: unknown = JSON.parse(raw);
+
+    if (!parsed || typeof parsed !== "object") {
+      return null;
+    }
+
+    return parsed as Partial<UsuarioAutenticado>;
+  } catch {
+    return null;
+  }
+}
+
 export function salvarSessao(token: string): UsuarioAutenticado {
   const payload: unknown = jwtDecode(token);
 
@@ -139,11 +159,49 @@ export function obterSessao(): UsuarioAutenticado | null {
   }
 
   try {
-    return salvarSessao(token);
+    const payload: unknown = jwtDecode(token);
+
+    if (!isJwtPayloadAutenticado(payload)) {
+      throw new Error("Token de autenticação inválido.");
+    }
+
+    const usuario = usuarioFromPayload(payload);
+    const armazenado = lerUsuarioArmazenado();
+
+    // O token carrega o retrato do login; depois de editar a própria conta, o
+    // localStorage guarda os dados novos. Só aproveitamos nome/e-mail do mesmo usuário.
+    if (armazenado && String(armazenado.id) === String(usuario.id)) {
+      const nome = typeof armazenado.nome === "string" ? armazenado.nome.trim() : "";
+      const email = typeof armazenado.email === "string" ? armazenado.email.trim() : "";
+      if (nome) usuario.nome = nome;
+      if (email) usuario.email = email;
+    }
+
+    localStorage.setItem(TOKEN_KEY, token);
+    localStorage.setItem(AUTH_USER_KEY, JSON.stringify(usuario));
+    localStorage.removeItem(LEGACY_AUTH_KEY);
+    localStorage.removeItem(LEGACY_ROLE_KEY);
+
+    return usuario;
   } catch {
     encerrarSessao();
     return null;
   }
+}
+
+export function atualizarUsuarioSessao(
+  dados: Partial<Pick<UsuarioAutenticado, "nome" | "email">>,
+): UsuarioAutenticado | null {
+  const atual = obterSessao();
+
+  if (!atual) {
+    return null;
+  }
+
+  const usuario = { ...atual, ...dados };
+  localStorage.setItem(AUTH_USER_KEY, JSON.stringify(usuario));
+
+  return usuario;
 }
 
 export function tokenExpirado(token: string): boolean {

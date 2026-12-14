@@ -17,7 +17,6 @@ import { toast } from "sonner";
 import { apiRequest, ApiError } from "@/services/api";
 import type { TipoSetor } from "@/types/auth";
 import { ConfirmDialog } from "@/app/components/ConfirmDialog";
-import { Toaster } from "@/app/components/ui/sonner";
 
 const TIPO_SETOR_LABEL: Record<TipoSetor, string> = {
   GABINETE: "Gabinete",
@@ -361,8 +360,12 @@ export function Secretariats() {
 
   const filteredSecretariats = secretariats.filter(
     (s) =>
-      s.nome?.toLowerCase().includes(search.toLowerCase()) ||
-      s.sigla?.toLowerCase().includes(search.toLowerCase())
+      // O Gabinete não é secretaria nem setor administrativo: seu resumo já é o
+      // Dashboard principal. Ele fica fora da tabela (a conta é editada no card
+      // "Minha conta", na sidebar).
+      s.tipo !== "GABINETE" &&
+      (s.nome?.toLowerCase().includes(search.toLowerCase()) ||
+        s.sigla?.toLowerCase().includes(search.toLowerCase()))
   );
 
   const filteredSecretaries = secretaries.filter(
@@ -976,8 +979,6 @@ export function Secretariats() {
         onConfirmar={() => void confirmarExclusao()}
         onCancelar={() => setExclusao(null)}
       />
-
-      <Toaster position="top-right" richColors closeButton />
     </div>
   );
 }
