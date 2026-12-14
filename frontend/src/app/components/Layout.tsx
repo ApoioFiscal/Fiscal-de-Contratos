@@ -407,33 +407,24 @@ export function Layout() {
                   </div>
 
                   {/* Segurança */}
-                  <div className="space-y-4">
-                    <div>
-                      <h4 className="text-sm font-semibold text-slate-900">Segurança</h4>
-                      <p className="text-xs text-slate-500 mt-0.5">
-                        Deixe em branco para manter a senha atual.
-                      </p>
-                    </div>
-
-                    <div className="max-w-sm">
-                      <label
-                        htmlFor="contaSenha"
-                        className="block text-sm font-medium text-slate-700 mb-1"
-                      >
-                        Nova senha
-                      </label>
-                      <div className="relative">
-                        <KeyRound className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                        <input
-                          id="contaSenha"
-                          type="text"
-                          autoComplete="new-password"
-                          value={formConta.senha}
-                          onChange={(e) => setFormConta({ ...formConta, senha: e.target.value })}
-                          placeholder="Deixe em branco para manter a atual"
-                          className="w-full pl-9 pr-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all text-sm"
-                        />
-                      </div>
+                  <div className="max-w-sm">
+                    <label
+                      htmlFor="contaSenha"
+                      className="block text-sm font-medium text-slate-700 mb-1"
+                    >
+                      Nova senha
+                    </label>
+                    <div className="relative">
+                      <KeyRound className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        id="contaSenha"
+                        type="text"
+                        autoComplete="new-password"
+                        value={formConta.senha}
+                        onChange={(e) => setFormConta({ ...formConta, senha: e.target.value })}
+                        placeholder="Deixe em branco para manter a atual"
+                        className="w-full pl-9 pr-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all text-sm"
+                      />
                     </div>
                   </div>
 
