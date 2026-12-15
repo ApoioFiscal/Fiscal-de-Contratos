@@ -416,8 +416,9 @@ export function Contracts() {
                     )}
 
                   <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
+                    <div className="overflow-y-auto max-h-[280px] overflow-x-auto">
                     <table className="min-w-full divide-y divide-slate-200 text-sm">
-                      <thead className="bg-slate-50">
+                      <thead className="bg-slate-50 sticky top-0 z-10">
                         <tr>
                           <th className="px-4 py-3 text-left font-medium text-slate-500">Item</th>
                           <th className="px-4 py-3 text-left font-medium text-slate-500">Unidade</th>
@@ -446,6 +447,7 @@ export function Contracts() {
                         })}
                       </tbody>
                     </table>
+                    </div>
                   </div>
                 </div>
               )}
