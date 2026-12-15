@@ -39,6 +39,16 @@ termoRenovacaoRouter.get(
   asyncHandler((req, res) => controller.detalhe(req, res))
 );
 
+// Secretaria/Gabinete pode editar a solicita??o enquanto estiver EMITIDO
+termoRenovacaoRouter.put(
+  "/:id",
+  autenticationMiddleware,
+  requerPerfil("secretaria", "gabinete"),
+  validateParams(IdParamSchema),
+  validateBody(EditarTermoRenovacaoSchema),
+  asyncHandler((req, res) => controller.editar(req, res))
+);
+
 // LIC analisa e resolve/arquiva o termo
 termoRenovacaoRouter.patch(
   "/:id",
