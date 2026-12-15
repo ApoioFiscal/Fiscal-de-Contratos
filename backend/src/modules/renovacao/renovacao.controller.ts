@@ -27,6 +27,16 @@ export class TermoRenovacaoController {
     sendSuccess(res, termo);
   }
 
+  async editar(req: Request, res: Response): Promise<void> {
+    const usuario = {
+      id: req.user?.id as number,
+      idSetor: req.user?.idSetor,
+      isAdmin: req.user?.isAdmin,
+    };
+    const termo = await this.service.editarSolicitacao(usuario, Number(req.params.id), req.body);
+    sendSuccess(res, termo);
+  }
+
   async alterarStatus(req: Request, res: Response): Promise<void> {
     const usuario = { id: req.user?.id as number };
     const termo = await this.service.alterarStatus(usuario, Number(req.params.id), req.body);

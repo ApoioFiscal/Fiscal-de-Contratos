@@ -7,6 +7,7 @@ import { requerPerfil } from "../../common/perfil";
 import {
   AtualizarTermoRenovacaoSchema,
   CreateTermoRenovacaoSchema,
+  EditarTermoRenovacaoSchema,
   IdParamSchema,
 } from "../../common/schemas";
 
@@ -37,6 +38,16 @@ termoRenovacaoRouter.get(
   autenticationMiddleware,
   validateParams(IdParamSchema),
   asyncHandler((req, res) => controller.detalhe(req, res))
+);
+
+// Secretaria/Gabinete pode editar a solicita??o enquanto estiver EMITIDO
+termoRenovacaoRouter.put(
+  "/:id",
+  autenticationMiddleware,
+  requerPerfil("secretaria", "gabinete"),
+  validateParams(IdParamSchema),
+  validateBody(EditarTermoRenovacaoSchema),
+  asyncHandler((req, res) => controller.editar(req, res))
 );
 
 // LIC analisa e resolve/arquiva o termo

@@ -45,3 +45,17 @@ export async function atualizarTermo(
     body: JSON.stringify(payload),
   });
 }
+
+export interface EditarTermoPayload {
+  tipo: TipoRenovacao;
+  justificativa: string;
+  novaVigenciaFim?: string;
+  percentualAcrescimo?: number;
+}
+
+export async function editarTermo(id: number, payload: EditarTermoPayload): Promise<TermoRenovacao> {
+  return apiRequest<TermoRenovacao>(`/renovacoes/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+}

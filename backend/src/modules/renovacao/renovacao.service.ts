@@ -3,6 +3,7 @@ import { TermoRenovacaoRepository } from "./renovacao.repository";
 import {
   AtualizarTermoRenovacaoInput,
   CreateTermoRenovacaoInput,
+  EditarTermoRenovacaoInput,
 } from "../../common/schemas";
 import { ForbiddenError, NotFoundError, ValidationError } from "../../common/errors";
 
@@ -50,6 +51,31 @@ export class TermoRenovacaoService {
     }
 
     return termo;
+  }
+
+  async editarSolicitacao(user: UsuarioTermo, id: number, input: EditarTermoRenovacaoInput) {
+    const termo = await this.repository.findById(id);
+
+    if (!termo) {
+      throw new NotFoundError("Termo de renova??o");
+    }
+
+    if (termo.status !== StatusTermoRenovacao.EMITIDO) {
+      throw new ValidationError("S? ? poss?vel editar termos com status EMITIDO");
+    }
+
+    const mesmoSetor = termo.idSetorSolicitante != null && termo.idSetorSolicitante === user.idSetor;
+    const mesmoEmissor = termo.idUsuarioEmissor === user.id;
+    if (!user.isAdmin && !mesmoSetor && !mesmoEmissor) {
+      throw new ForbiddenError("Voc? n?o pode editar esta solicita??o");
+    }
+
+    return this.repository.update(id, {
+      tipo: input.tipo,
+      justificativa: input.justificativa,
+      novaVigenciaFim: input.novaVigenciaFim ?? null,
+      percentualAcrescimo: input.percentualAcrescimo ?? null,
+    });
   }
 
   async alterarStatus(user: UsuarioTermo, id: number, input: AtualizarTermoRenovacaoInput) {
