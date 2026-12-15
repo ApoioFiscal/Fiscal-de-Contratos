@@ -374,7 +374,7 @@ export function ContratoReviewDrawer({
           : `Revisar contrato ${contrato.numero}`
       }
     >
-      <div className="w-full max-w-3xl h-full bg-white flex flex-col shadow-2xl animate-in slide-in-from-right duration-300">
+      <div className="w-full max-w-6xl h-full bg-white flex flex-col shadow-2xl animate-in slide-in-from-right duration-300">
         <div className="flex items-start justify-between px-6 py-4 border-b border-slate-200">
           <div>
             <h3 className="text-lg font-bold text-slate-900">
@@ -536,113 +536,126 @@ export function ContratoReviewDrawer({
             </div>
           </Secao>
 
-          <Secao
+                    <Secao
             titulo="Itens"
             descricao="Confira descrição, unidade, quantidade e valores."
           >
-            <div className="space-y-4">
-              {itens.map((item, indice) => {
-                const totalSugerido = paraNumero(item.quantidade) * paraNumero(item.valorUnitario);
-                const id = `item:${item.key}`;
-                const pendente = (campo: string) => pendentes.has(`${id}.${campo}`);
-                return (
-                  <div key={item.key} className="border border-slate-200 rounded-xl p-4 space-y-4">
-                    <div className="flex items-center justify-between gap-3">
-                      <p className="text-sm font-semibold text-slate-800">
-                        Item {indice + 1}
-                        {item.codigo ? ` · código ${item.codigo}` : ""}
-                      </p>
-                      {!somenteLeitura && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setItens((atuais) => atuais.filter((atual) => atual.key !== item.key))
-                          }
-                          className={botaoPerigo}
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                          Remover
-                        </button>
+            <div className="space-y-3">
+              <div className="border border-slate-200 rounded-xl overflow-hidden">
+                <div className="overflow-x-auto overflow-y-auto max-h-[440px]">
+                  <table className="min-w-full w-full text-sm border-collapse">
+                    <thead className="bg-slate-50 border-b border-slate-200 sticky top-0 z-10">
+                      <tr className="text-left text-xs font-semibold text-slate-600">
+                        <th className="px-3 py-2 w-14">Nº</th>
+                        <th className="px-3 py-2 min-w-[260px]">Descrição *</th>
+                        <th className="px-3 py-2 w-28">Unidade *</th>
+                        <th className="px-3 py-2 w-28">Qtd. *</th>
+                        <th className="px-3 py-2 w-36">Vlr. unit. (R$) *</th>
+                        <th className="px-3 py-2 w-36">Vlr. total (R$) *</th>
+                        <th className="px-3 py-2 w-36">Sugerido</th>
+                        {!somenteLeitura && <th className="px-3 py-2 w-20 text-right">Ação</th>}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200 bg-white">
+                      {itens.length === 0 ? (
+                        <tr>
+                          <td
+                            colSpan={somenteLeitura ? 7 : 8}
+                            className="px-4 py-6 text-center text-sm text-slate-500"
+                          >
+                            Nenhum item informado.
+                          </td>
+                        </tr>
+                      ) : (
+                        itens.map((item, indice) => {
+                          const totalSugerido = paraNumero(item.quantidade) * paraNumero(item.valorUnitario);
+                          const id = `item:${item.key}`;
+                          const pendente = (campo: string) => pendentes.has(`${id}.${campo}`);
+                          return (
+                            <tr key={item.key} className="align-top hover:bg-slate-50/60">
+                              <td className="px-3 py-2 text-slate-600 whitespace-nowrap font-medium">
+                                {indice + 1}
+                              </td>
+                              <td className="px-3 py-2">
+                                <textarea
+                                  rows={2}
+                                  value={item.descricao}
+                                  onChange={(e) => atualizarItem(item.key, "descricao", e.target.value)}
+                                  className={`${campoClass(pendente("descricao"))} resize-y min-h-[42px]`}
+                                  aria-label={`Descrição do item ${indice + 1}`}
+                                />
+                              </td>
+                              <td className="px-3 py-2">
+                                <input
+                                  value={item.unidade}
+                                  onChange={(e) => atualizarItem(item.key, "unidade", e.target.value)}
+                                  className={campoClass(pendente("unidade"))}
+                                  aria-label={`Unidade do item ${indice + 1}`}
+                                />
+                              </td>
+                              <td className="px-3 py-2">
+                                <input
+                                  type="number"
+                                  step="0.01"
+                                  min="0"
+                                  value={item.quantidade}
+                                  onChange={(e) => atualizarItem(item.key, "quantidade", e.target.value)}
+                                  className={campoClass(pendente("quantidade"))}
+                                  aria-label={`Quantidade do item ${indice + 1}`}
+                                />
+                              </td>
+                              <td className="px-3 py-2">
+                                <input
+                                  type="number"
+                                  step="0.01"
+                                  min="0"
+                                  value={item.valorUnitario}
+                                  onChange={(e) => atualizarItem(item.key, "valorUnitario", e.target.value)}
+                                  className={campoClass(pendente("valorUnitario"))}
+                                  aria-label={`Valor unitário do item ${indice + 1}`}
+                                />
+                              </td>
+                              <td className="px-3 py-2">
+                                <input
+                                  type="number"
+                                  step="0.01"
+                                  min="0"
+                                  value={item.valorTotal}
+                                  onChange={(e) => atualizarItem(item.key, "valorTotal", e.target.value)}
+                                  className={campoClass(pendente("valorTotal"))}
+                                  aria-label={`Valor total do item ${indice + 1}`}
+                                />
+                              </td>
+                              <td className="px-3 py-2 whitespace-nowrap text-slate-700 align-middle">
+                                {totalSugerido.toLocaleString("pt-BR", {
+                                  style: "currency",
+                                  currency: "BRL",
+                                })}
+                              </td>
+                              {!somenteLeitura && (
+                                <td className="px-3 py-2 text-right align-middle">
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setItens((atuais) => atuais.filter((atual) => atual.key !== item.key))
+                                    }
+                                    className={botaoPerigo}
+                                    aria-label={`Remover item ${indice + 1}`}
+                                    title="Remover item"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                    <span className="sr-only">Remover</span>
+                                  </button>
+                                </td>
+                              )}
+                            </tr>
+                          );
+                        })
                       )}
-                    </div>
-
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                      <Campo rotulo="Código">
-                        <input
-                          value={item.codigo}
-                          onChange={(e) => atualizarItem(item.key, "codigo", e.target.value)}
-                          className={inputClass}
-                        />
-                      </Campo>
-                      <Campo rotulo="Unidade *" pendente={pendente("unidade")}>
-                        <input
-                          value={item.unidade}
-                          onChange={(e) => atualizarItem(item.key, "unidade", e.target.value)}
-                          className={campoClass(pendente("unidade"))}
-                        />
-                      </Campo>
-                      <Campo rotulo="Quantidade *" pendente={pendente("quantidade")}>
-                        <input
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          value={item.quantidade}
-                          onChange={(e) => atualizarItem(item.key, "quantidade", e.target.value)}
-                          className={campoClass(pendente("quantidade"))}
-                        />
-                      </Campo>
-                      <Campo
-                        rotulo="Descrição *"
-                        className="col-span-2 sm:col-span-4"
-                        pendente={pendente("descricao")}
-                      >
-                        <textarea
-                          rows={2}
-                          value={item.descricao}
-                          onChange={(e) => atualizarItem(item.key, "descricao", e.target.value)}
-                          className={`${campoClass(pendente("descricao"))} resize-none`}
-                        />
-                      </Campo>
-                      <Campo
-                        rotulo="Valor unitário (R$) *"
-                        pendente={pendente("valorUnitario")}
-                      >
-                        <input
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          value={item.valorUnitario}
-                          onChange={(e) =>
-                            atualizarItem(item.key, "valorUnitario", e.target.value)
-                          }
-                          className={campoClass(pendente("valorUnitario"))}
-                        />
-                      </Campo>
-                      <Campo rotulo="Valor total (R$) *" pendente={pendente("valorTotal")}>
-                        <input
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          value={item.valorTotal}
-                          onChange={(e) => atualizarItem(item.key, "valorTotal", e.target.value)}
-                          className={campoClass(pendente("valorTotal"))}
-                        />
-                      </Campo>
-                      <div className="col-span-2 flex items-end pb-2">
-                        <p className="text-xs text-slate-500">
-                          Sugerido (qtd × unitário):{" "}
-                          <span className="font-medium text-slate-700">
-                            {totalSugerido.toLocaleString("pt-BR", {
-                              style: "currency",
-                              currency: "BRL",
-                            })}
-                          </span>
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
 
               {!somenteLeitura && (
                 <button
@@ -657,7 +670,7 @@ export function ContratoReviewDrawer({
             </div>
           </Secao>
 
-          <Secao
+<Secao
             titulo="Dotações orçamentárias"
             descricao="Unidades beneficiárias. O vínculo com as secretarias vem do campo Unidade."
           >
