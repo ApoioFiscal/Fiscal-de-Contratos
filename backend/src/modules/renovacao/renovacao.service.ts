@@ -3,6 +3,7 @@ import { TermoRenovacaoRepository } from "./renovacao.repository";
 import {
   AtualizarTermoRenovacaoInput,
   CreateTermoRenovacaoInput,
+  EditarTermoRenovacaoInput,
 } from "../../common/schemas";
 import { ForbiddenError, NotFoundError, ValidationError } from "../../common/errors";
 

@@ -7,6 +7,7 @@ import { requerPerfil } from "../../common/perfil";
 import {
   AtualizarTermoRenovacaoSchema,
   CreateTermoRenovacaoSchema,
+  EditarTermoRenovacaoSchema,
   IdParamSchema,
 } from "../../common/schemas";
 
