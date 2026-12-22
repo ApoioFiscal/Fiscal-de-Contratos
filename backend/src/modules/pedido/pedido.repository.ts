@@ -52,9 +52,11 @@ const pedidoInclude = {
   notasFiscais: {
     select: {
       id: true,
+      idUsuarioFiscal: true,
       numeroNota: true,
       dataEmissao: true,
       dataEntrada: true,
+      usuarioFiscal: { select: { id: true, nome: true } },
       itens: {
         select: { idContratoItem: true, quantidade: true, marcaConferida: true },
       },

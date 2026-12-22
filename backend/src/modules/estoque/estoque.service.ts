@@ -5,8 +5,9 @@ import { NotFoundError } from "../../common/errors";
 export class EstoqueService {
   constructor(private repository: EstoqueRepository) {}
 
-  async entradaNota(input: CreateNotaFiscalInput) {
+  async entradaNota(user: { id: number }, input: CreateNotaFiscalInput) {
     return this.repository.entradaNota({
+      idUsuarioFiscal: user.id,
       idPedido: input.idPedido,
       numeroNota: input.numeroNota,
       dataEmissao: input.dataEmissao,

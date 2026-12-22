@@ -130,9 +130,11 @@ export interface ItemContratoLite {
 
 export interface NotaFiscalResumo {
   id: number;
+  idUsuarioFiscal: number | null;
   numeroNota: string;
   dataEmissao: string;
   dataEntrada: string;
+  usuarioFiscal?: { id: number; nome: string } | null;
 }
 
 export interface PedidoHistorico {
@@ -202,12 +204,14 @@ export interface Movimentacao {
 
 export interface NotaFiscal {
   id: number;
+  idUsuarioFiscal: number | null;
   numeroNota: string;
   dataEmissao: string;
   dataEntrada: string;
   observacao: string | null;
   idPedido: number;
   idContrato: number;
+  usuarioFiscal?: { id: number; nome: string } | null;
   itens: NotaFiscalItem[];
   movimentacoes: Movimentacao[];
   pedido?: { id: number; numeroPedido: string; status: StatusPedido };

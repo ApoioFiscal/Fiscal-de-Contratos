@@ -102,7 +102,7 @@ npm --prefix backend run seed
 
 - **Secretarias (`secretaria`)**: veem o Dashboard, fazem **Pedidos e Ordens** (apenas os próprios pedidos) e não acessam licitações.
 - **Secretaria de Licitações (`licitacoes`)**: importa licitações (uploads de PDF) e **gera o arquivo de contrato**; gere licitações/renovações.
-- **Fiscalização de Contratos (`contratos`/`fiscal`)**: opera a **fila de pedidos** de todas as secretarias (transições de status e previsão de entrega), controla estoque, avaliações, renovações e baixa o arquivo de contrato.
+- **Fiscalização de Contratos (`contratos`/`fiscal`)**: opera a **fila de pedidos** de todas as secretarias (transições de status e previsão de entrega), controla estoque, avaliações, renovações e baixa o arquivo de contrato. A conferência registra o usuário autenticado junto à nota fiscal; registros antigos sem autoria permanecem identificados como não registrados.
 - **Gabinete (`gabinete`)**: Dashboard, seus próprios pedidos e a **Gestão de Secretarias**.
 
 O fluxo do contrato: **importação → status `RASCUNHO` → "Gerar Contrato" (LIC) → arquivo DOCX gerado (modelo placeholder) → status `ATIVA` → FCON baixa "Ver Contrato"**.

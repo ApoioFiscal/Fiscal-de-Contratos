@@ -7,7 +7,7 @@ export class EstoqueController {
   constructor(private service: EstoqueService) {}
 
   async entradaNota(req: Request, res: Response): Promise<void> {
-    const nota = await this.service.entradaNota(req.body);
+    const nota = await this.service.entradaNota({ id: req.user?.id as number }, req.body);
     sendSuccess(res, nota, 201);
   }
 

@@ -39,6 +39,7 @@ model Usuario {
   avaliacoesFeitas Avaliacao[]
   pedidosCriados   Pedido[]
   historicoPedidos PedidoHistorico[]
+  notasFiscaisConferidas NotaFiscal[] @relation("NotaFiscalFiscal")
   termosEmitidos   TermoRenovacao[]  @relation("TermoEmissor")
   termosResolvidos TermoRenovacao[]  @relation("TermoResolvido")
   setor            Setor             @relation(fields: [idSetor], references: [id])
@@ -234,19 +235,22 @@ model PedidoItem {
 }
 
 model NotaFiscal {
-  id            Int                   @id @default(autoincrement())
-  idPedido      Int
-  idContrato    Int
-  numeroNota    String
-  dataEmissao   DateTime
-  dataEntrada   DateTime              @default(now())
-  observacao    String?
-  movimentacoes MovimentacaoEstoque[]
-  contrato      Contrato              @relation(fields: [idContrato], references: [id])
-  pedido        Pedido                @relation(fields: [idPedido], references: [id])
-  itens         NotaFiscalItem[]
+  id              Int                   @id @default(autoincrement())
+  idPedido        Int
+  idContrato      Int
+  idUsuarioFiscal Int?
+  numeroNota      String
+  dataEmissao     DateTime
+  dataEntrada     DateTime              @default(now())
+  observacao      String?
+  movimentacoes   MovimentacaoEstoque[]
+  contrato        Contrato              @relation(fields: [idContrato], references: [id])
+  pedido          Pedido                @relation(fields: [idPedido], references: [id])
+  usuarioFiscal   Usuario?              @relation("NotaFiscalFiscal", fields: [idUsuarioFiscal], references: [id])
+  itens           NotaFiscalItem[]
 
   @@index([idPedido])
+  @@index([idUsuarioFiscal])
   @@map("nota_fiscal")
 }
 

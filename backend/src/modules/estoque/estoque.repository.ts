@@ -4,6 +4,7 @@ import { CreateBaixaInput, CreateNotaFiscalInput, EstoqueQuery } from "../../com
 import { DuplicateDataError, NotFoundError, ValidationError } from "../../common/errors";
 
 export interface EntradaNotaParams {
+  idUsuarioFiscal: number;
   idPedido: number;
   numeroNota: string;
   dataEmissao: Date;
@@ -71,6 +72,7 @@ export class EstoqueRepository {
         data: {
           idPedido: pedido.id,
           idContrato: pedido.idContrato,
+          idUsuarioFiscal: params.idUsuarioFiscal,
           numeroNota: params.numeroNota,
           dataEmissao: params.dataEmissao,
           observacao: params.observacao ?? null,
@@ -102,6 +104,7 @@ export class EstoqueRepository {
             },
           },
           movimentacoes: true,
+          usuarioFiscal: { select: { id: true, nome: true } },
           pedido: { select: { id: true, numeroPedido: true, status: true } },
           contrato: { select: { id: true, numero: true } },
         },

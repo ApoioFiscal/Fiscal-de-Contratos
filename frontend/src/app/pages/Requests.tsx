@@ -638,7 +638,9 @@ export function Requests() {
 
                       {pedido.notasFiscais && pedido.notasFiscais.length > 0 && (
                         <p className="text-xs text-slate-500">
-                          Notas fiscais: {pedido.notasFiscais.map((n) => `${n.numeroNota} (${format(parseISO(n.dataEntrada), "dd/MM/yyyy")})`).join(", ")}
+                          Notas fiscais: {pedido.notasFiscais.map((n) =>
+                            `${n.numeroNota} (${format(parseISO(n.dataEntrada), "dd/MM/yyyy")}) — Conferido por: ${n.usuarioFiscal?.nome ?? "não registrado"}`
+                          ).join(", ")}
                         </p>
                       )}
 
@@ -766,6 +768,9 @@ export function Requests() {
                     </span>
                     <span className="text-sm text-slate-600">{pedido.setor?.nome}</span>
                     <span className="text-sm text-slate-400">· {pedido.contrato?.numero}</span>
+                    <span className="text-sm text-slate-500">
+                      · Conferido por: {pedido.notasFiscais?.[0]?.usuarioFiscal?.nome ?? "não registrado"}
+                    </span>
                     <span className="text-sm text-slate-400">
                       · {format(parseISO(pedido.dataPedido), "dd/MM/yyyy")}
                     </span>
