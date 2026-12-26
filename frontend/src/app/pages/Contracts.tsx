@@ -50,7 +50,9 @@ function nomeParte(c: Contrato, papel: string): string {
 
 export function Contracts() {
   const sessao = obterSessao();
-  const podeCriar = sessao?.perfil === "licitacoes" || sessao?.perfil === "gabinete";
+  // Somente Licitações importa, revisa, confirma e exclui contratos.
+  // Os demais perfis recebem do backend apenas contratos ATIVA (já revisados).
+  const podeCriar = sessao?.perfil === "licitacoes";
 
   const [searchTerm, setSearchTerm] = useState("");
   const [expandedId, setExpandedId] = useState<number | null>(null);
@@ -292,9 +294,11 @@ export function Contracts() {
                         {c.numeroModalidade ? ` ${c.numeroModalidade}` : ""}
                       </span>
                     )}
-                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${statusChip[c.status]}`}>
-                      {STATUS_CONTRATO_LABEL[c.status]}
-                    </span>
+                    {podeCriar && (
+                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${statusChip[c.status]}`}>
+                        {STATUS_CONTRATO_LABEL[c.status]}
+                      </span>
+                    )}
                     <h3 className="text-sm font-semibold text-slate-900">{nomeParte(c, "CONTRATADO")}</h3>
                   </div>
                   <p className="text-sm text-slate-500 line-clamp-1">{c.objeto}</p>
@@ -374,9 +378,6 @@ export function Contracts() {
                         <X className="w-4 h-4" />
                         Excluir
                       </button>
-                    )}
-                    {c.status === "RASCUNHO" && !podeCriar && (
-                      <span className="text-xs text-slate-500">Apenas Licitações/Gabinete confirmam a revisão.</span>
                     )}
                   </div>
 

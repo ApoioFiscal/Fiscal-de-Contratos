@@ -1,8 +1,16 @@
+import { StatusContrato } from "@prisma/client";
 import { ContratoExtractionSchema, AtualizarContratoSchema, AtualizarContratoInput } from "../../common/contrato.schema";
 import { ContratoRepository } from "./contrato.repository";
 import { ParsingClient } from "./parsingClient";
 import { mapearParaCriar, ContratoCreateData } from "./conversorContrato";
-import { NotFoundError, ValidationError, DuplicateContratoError, ContratoNaoExcluivelError } from "../../common/errors";
+import {
+  NotFoundError,
+  ValidationError,
+  DuplicateContratoError,
+  ContratoNaoExcluivelError,
+  ForbiddenError,
+} from "../../common/errors";
+import { PerfilAcesso } from "../../common/perfil";
 
 export type ContratoResposta = {
   id: number;
@@ -60,13 +68,22 @@ export class ContratoService {
     };
   }
 
-  async findAll() {
-    return this.repository.findAll();
+  // Somente Licitações revisa contratos: os demais perfis enxergam apenas os
+  // contratos ATIVA (já revisados), inclusive no acesso direto por ID.
+  private statusVisivel(perfil: PerfilAcesso): StatusContrato | undefined {
+    return perfil === "licitacoes" ? undefined : StatusContrato.ATIVA;
   }
 
-  async findById(id: number) {
+  async findAll(perfil: PerfilAcesso) {
+    return this.repository.findAll(this.statusVisivel(perfil));
+  }
+
+  async findById(id: number, perfil: PerfilAcesso) {
     const contrato = await this.repository.findById(id);
     if (!contrato) throw new NotFoundError("Contrato");
+    if (contrato.status !== StatusContrato.ATIVA && perfil !== "licitacoes") {
+      throw new ForbiddenError("Este contrato ainda está em revisão");
+    }
     return contrato;
   }
 

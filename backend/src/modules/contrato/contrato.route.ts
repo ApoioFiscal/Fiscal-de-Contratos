@@ -17,11 +17,12 @@ const controller = new ContratoController(service);
 export const contratoRouter = Router();
 
 // Importa um PDF assinado: o backend faz o proxy para o parsing, valida com o Zod
-// (schema can�nico do contrato real) e persiste no schema `contrato`.
+// (schema canônico do contrato real) e persiste no schema `contrato`.
+// Somente Licitações importa, revisa e exclui contratos.
 contratoRouter.post(
   "/importar",
   autenticationMiddleware,
-  requerPerfil("licitacoes", "gabinete"),
+  requerPerfil("licitacoes"),
   express.raw({ type: "application/pdf", limit: "20mb" }),
   asyncHandler(async (req, res) => controller.importar(req, res)),
 );
@@ -37,7 +38,7 @@ contratoRouter.get(
 contratoRouter.patch(
   "/:id",
   autenticationMiddleware,
-  requerPerfil("licitacoes", "gabinete"),
+  requerPerfil("licitacoes"),
   validateParams(IdParamSchema),
   validateBody(AtualizarContratoSchema),
   asyncHandler(async (req, res) => controller.atualizar(req, res)),
@@ -53,7 +54,7 @@ contratoRouter.get(
 contratoRouter.delete(
   "/:id",
   autenticationMiddleware,
-  requerPerfil("licitacoes", "gabinete"),
+  requerPerfil("licitacoes"),
   validateParams(IdParamSchema),
   asyncHandler(async (req, res) => controller.delete(req, res)),
 );

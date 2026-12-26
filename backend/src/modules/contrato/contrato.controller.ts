@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import { ContratoService } from "./contrato.service";
 import { AtualizarContratoSchema, AtualizarContratoInput } from "../../common/contrato.schema";
 import { sendSuccess, asyncHandler, validateBody, validateParams } from "../../common/middleware";
+import { obterPerfil } from "../../common/perfil";
 
 export class ContratoController {
   constructor(private readonly service: ContratoService) {}
@@ -18,12 +19,12 @@ export class ContratoController {
   }
 
   async listar(req: Request, res: Response): Promise<void> {
-    const contratos = await this.service.findAll();
+    const contratos = await this.service.findAll(obterPerfil(req.user));
     sendSuccess(res, contratos);
   }
 
   async obter(req: Request, res: Response): Promise<void> {
-    const contrato = await this.service.findById(Number(req.params.id));
+    const contrato = await this.service.findById(Number(req.params.id), obterPerfil(req.user));
     sendSuccess(res, contrato);
   }
 
@@ -38,6 +39,7 @@ export class ContratoController {
     sendSuccess(res, { id: Number(req.params.id), deleted: true });
   }
   async download(req: Request, res: Response): Promise<void> {
+    await this.service.findById(Number(req.params.id), obterPerfil(req.user));
     res.status(501).json({
       success: false,
       error: { code: "NOT_IMPLEMENTED", message: "Download ainda não implementado" },

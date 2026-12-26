@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { DuplicateContratoError, ContratoNaoExcluivelError, NotFoundError } from "../../common/errors";
+import { DuplicateContratoError, ContratoNaoExcluivelError, NotFoundError, ForbiddenError } from "../../common/errors";
 import { ContratoService } from "./contrato.service";
 
 /**
@@ -110,4 +110,63 @@ test("exclusão: contrato inexistente responde 404", async () => {
     (erro: unknown) => erro instanceof NotFoundError && erro.statusCode === 404,
   );
   assert.equal(chamadas.delete, 0);
+});
+
+function criarServiceAcesso(status: string | null) {
+  const chamadas = { findAll: [] as (string | undefined)[] };
+
+  const repository = {
+    findAll: async (filtroStatus?: string) => {
+      chamadas.findAll.push(filtroStatus);
+      return filtroStatus ? [{ id: 5, status: filtroStatus }] : [{ id: 5, status }];
+    },
+    findById: async () => (status ? { id: 5, status } : null),
+  };
+
+  return {
+    service: new ContratoService(repository as any, {} as any),
+    chamadas,
+  };
+}
+
+test("listagem: apenas licitacoes recebe rascunhos; demais perfis filtram ATIVA", async () => {
+  const { service, chamadas } = criarServiceAcesso("RASCUNHO");
+
+  await service.findAll("licitacoes");
+  for (const perfil of ["contratos", "fiscal", "compras", "gabinete", "secretaria"] as const) {
+    await service.findAll(perfil);
+  }
+
+  assert.deepEqual(chamadas.findAll, [
+    undefined,
+    "ATIVA",
+    "ATIVA",
+    "ATIVA",
+    "ATIVA",
+    "ATIVA",
+  ]);
+});
+
+test("detalhe: rascunho é bloqueado para perfis sem revisão e liberado para licitacoes", async () => {
+  const { service } = criarServiceAcesso("RASCUNHO");
+
+  for (const perfil of ["contratos", "fiscal", "compras", "gabinete", "secretaria"] as const) {
+    await assert.rejects(
+      () => service.findById(5, perfil),
+      (erro: unknown) => erro instanceof ForbiddenError && erro.statusCode === 403,
+      `perfil ${perfil} não deveria ver rascunho`,
+    );
+  }
+
+  const contrato = await service.findById(5, "licitacoes");
+  assert.equal(contrato.status, "RASCUNHO");
+});
+
+test("detalhe: contrato ATIVA é acessível a todos os perfis", async () => {
+  const { service } = criarServiceAcesso("ATIVA");
+
+  for (const perfil of ["licitacoes", "fiscal", "compras", "gabinete"] as const) {
+    const contrato = await service.findById(5, perfil);
+    assert.equal(contrato.status, "ATIVA");
+  }
 });

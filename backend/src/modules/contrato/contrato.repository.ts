@@ -58,8 +58,9 @@ const dadosDotacao = (dotacao: DotacaoContratoRevisao) => ({
 });
 
 export class ContratoRepository {
-  async findAll() {
+  async findAll(status?: StatusContrato) {
     return prisma.contrato.findMany({
+      where: status ? { status } : undefined,
       include: {
         ...contratoInclude,
         setores: { include: { setor: true }, orderBy: { id: "asc" } },
