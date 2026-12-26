@@ -4,17 +4,30 @@ import {
   AtualizarTermoRenovacaoInput,
   CreateTermoRenovacaoInput,
   EditarTermoRenovacaoInput,
+  TermoRenovacaoQuery,
 } from "../../common/schemas";
 import { ForbiddenError, NotFoundError, ValidationError } from "../../common/errors";
+import { PerfilAcesso } from "../../common/perfil";
 
 export interface UsuarioTermo {
   id: number;
   idSetor?: number;
   isAdmin?: boolean;
+  perfil?: PerfilAcesso;
 }
 
 export class TermoRenovacaoService {
   constructor(private repository: TermoRenovacaoRepository) {}
+
+  private podeAcessar(
+    user: UsuarioTermo,
+    termo: { idUsuarioEmissor: number; idSetorSolicitante: number | null },
+  ): boolean {
+    if (user.perfil === "licitacoes") return true;
+    if (termo.idUsuarioEmissor === user.id) return true;
+    if (user.idSetor != null && termo.idSetorSolicitante === user.idSetor) return true;
+    return false;
+  }
 
   async emitir(user: UsuarioTermo, input: CreateTermoRenovacaoInput) {
     const contrato = await this.repository.findContratoComSetores(input.idContrato);
@@ -24,7 +37,7 @@ export class TermoRenovacaoService {
     }
 
     const eBeneficiaria = contrato.setores.some((s) => s.idSetor === user.idSetor);
-    if (!user.isAdmin && !eBeneficiaria) {
+    if (!eBeneficiaria) {
       throw new ForbiddenError("Seu setor não é beneficiário deste contrato");
     }
 
@@ -39,15 +52,31 @@ export class TermoRenovacaoService {
     });
   }
 
-  async listar(status?: StatusTermoRenovacao) {
-    return this.repository.findAll(status);
+  async listar(user: UsuarioTermo, query: TermoRenovacaoQuery = {}) {
+    if (user.perfil === "licitacoes") {
+      return this.repository.findAll({
+        status: query.status,
+        busca: query.busca,
+        idSetor: query.idSetor,
+      });
+    }
+
+    return this.repository.findAll({
+      status: query.status,
+      busca: query.busca,
+      escopo: { idSetor: user.idSetor, idUsuario: user.id },
+    });
   }
 
-  async detalhe(id: number) {
+  async detalhe(user: UsuarioTermo, id: number) {
     const termo = await this.repository.findById(id);
 
     if (!termo) {
       throw new NotFoundError("Termo de renovação");
+    }
+
+    if (!this.podeAcessar(user, termo)) {
+      throw new ForbiddenError("Você não tem acesso a este termo de renovação");
     }
 
     return termo;
@@ -57,17 +86,18 @@ export class TermoRenovacaoService {
     const termo = await this.repository.findById(id);
 
     if (!termo) {
-      throw new NotFoundError("Termo de renova??o");
+      throw new NotFoundError("Termo de renovação");
+    }
+
+    const mesmoSetor =
+      termo.idSetorSolicitante != null && termo.idSetorSolicitante === user.idSetor;
+    const mesmoEmissor = termo.idUsuarioEmissor === user.id;
+    if (!mesmoSetor && !mesmoEmissor) {
+      throw new ForbiddenError("Você não pode editar esta solicitação");
     }
 
     if (termo.status !== StatusTermoRenovacao.EMITIDO) {
-      throw new ValidationError("S? ? poss?vel editar termos com status EMITIDO");
-    }
-
-    const mesmoSetor = termo.idSetorSolicitante != null && termo.idSetorSolicitante === user.idSetor;
-    const mesmoEmissor = termo.idUsuarioEmissor === user.id;
-    if (!user.isAdmin && !mesmoSetor && !mesmoEmissor) {
-      throw new ForbiddenError("Voc? n?o pode editar esta solicita??o");
+      throw new ValidationError("Só é possível editar termos com status EMITIDO");
     }
 
     return this.repository.update(id, {

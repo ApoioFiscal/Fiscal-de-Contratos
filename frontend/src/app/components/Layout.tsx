@@ -35,14 +35,14 @@ const navItemsPorPerfil: Record<PerfilAcesso, NavItem[]> = {
   gabinete: [
     { to: "/", icon: LayoutDashboard, label: "Dashboard" },
     { to: "/pedidos", icon: ShoppingCart, label: "Pedidos e Ordens" },
-    { to: "/renovacoes", icon: RefreshCcw, label: "Renovacoes" },
+    { to: "/renovacoes", icon: RefreshCcw, label: "Renovações" },
     { to: "/secretarias", icon: Users, label: "Setores e Secretarias" },
   ],
   licitacoes: [
     { to: "/", icon: LayoutDashboard, label: "Dashboard" },
     { to: "/contratos", icon: FileText, label: "Contratos" },
     { to: "/pedidos", icon: ShoppingCart, label: "Pedidos e Ordens" },
-    { to: "/renovacoes", icon: RefreshCcw, label: "Renovacoes" },
+    { to: "/renovacoes", icon: RefreshCcw, label: "Renovações" },
   ],
   compras: [
     { to: "/", icon: LayoutDashboard, label: "Dashboard" },
@@ -54,21 +54,19 @@ const navItemsPorPerfil: Record<PerfilAcesso, NavItem[]> = {
     { to: "/contratos", icon: FileText, label: "Contratos" },
     { to: "/pedidos", icon: ShoppingCart, label: "Pedidos e Ordens" },
     { to: "/estoque", icon: Package, label: "Estoque" },
-    { to: "/avaliacoes", icon: Star, label: "Avaliacoes" },
-    { to: "/renovacoes", icon: RefreshCcw, label: "Renovacoes" },
+    { to: "/avaliacoes", icon: Star, label: "Avaliações" },
   ],
   secretaria: [
     { to: "/", icon: LayoutDashboard, label: "Dashboard" },
     { to: "/pedidos", icon: ShoppingCart, label: "Pedidos e Ordens" },
-    { to: "/renovacoes", icon: RefreshCcw, label: "Renovacoes" },
+    { to: "/renovacoes", icon: RefreshCcw, label: "Renovações" },
   ],
   fiscal: [
     { to: "/", icon: LayoutDashboard, label: "Dashboard" },
     { to: "/contratos", icon: FileText, label: "Contratos" },
     { to: "/pedidos", icon: ShoppingCart, label: "Pedidos e Ordens" },
     { to: "/estoque", icon: Package, label: "Estoque" },
-    { to: "/avaliacoes", icon: Star, label: "Avaliacoes" },
-    { to: "/renovacoes", icon: RefreshCcw, label: "Renovacoes" },
+    { to: "/avaliacoes", icon: Star, label: "Avaliações" },
   ],
 };
 

@@ -200,13 +200,15 @@ export const EditarTermoRenovacaoSchema = z.object({
   tipo: z.enum(TIPO_RENOVACAO_VALUES),
   justificativa: z.string().min(10, "Justificativa deve ter ao menos 10 caracteres").trim(),
   novaVigenciaFim: z.coerce.date().optional(),
-  percentualAcrescimo: z.number().positive().max(25, "Acrescimo max. de 25%").optional(),
+  percentualAcrescimo: z.number().positive().max(25, "Acréscimo máx. de 25%").optional(),
 });
 
 export type EditarTermoRenovacaoInput = z.infer<typeof EditarTermoRenovacaoSchema>;
 
 export const TermoRenovacaoQuerySchema = z.object({
   status: z.enum(STATUS_TERMO_VALUES).optional(),
+  busca: z.string().trim().min(1).max(120).optional(),
+  idSetor: z.coerce.number().int().positive().optional(),
 });
 
 export type TermoRenovacaoQuery = z.infer<typeof TermoRenovacaoQuerySchema>;

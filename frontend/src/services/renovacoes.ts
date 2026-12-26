@@ -20,9 +20,19 @@ export interface AtualizarTermoPayload {
   acaoTomada?: AcaoTomada;
 }
 
-export async function listarTermos(status?: StatusTermoRenovacao): Promise<TermoRenovacao[]> {
-  const qs = status ? `?status=${status}` : "";
-  return apiRequest<TermoRenovacao[]>(`/renovacoes${qs}`);
+export interface ListarTermosParams {
+  status?: StatusTermoRenovacao;
+  busca?: string;
+  idSetor?: number;
+}
+
+export async function listarTermos(params: ListarTermosParams = {}): Promise<TermoRenovacao[]> {
+  const qs = new URLSearchParams();
+  if (params.status) qs.set("status", params.status);
+  if (params.busca?.trim()) qs.set("busca", params.busca.trim());
+  if (params.idSetor) qs.set("idSetor", String(params.idSetor));
+  const suffix = qs.toString() ? `?${qs.toString()}` : "";
+  return apiRequest<TermoRenovacao[]>(`/renovacoes${suffix}`);
 }
 
 export async function detalharTermo(id: number): Promise<TermoRenovacao> {

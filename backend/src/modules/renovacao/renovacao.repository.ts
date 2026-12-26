@@ -16,6 +16,14 @@ const termoInclude = {
   setorSolicitante: { select: { id: true, nome: true, sigla: true } },
 } as const;
 
+export interface FiltroTermoRenovacao {
+  status?: StatusTermoRenovacao;
+  busca?: string;
+  idSetor?: number;
+  /** Restringe a termos do setor/usuário (visão do emissor). */
+  escopo?: { idSetor?: number; idUsuario: number };
+}
+
 export class TermoRenovacaoRepository {
   async findContratoComSetores(id: number) {
     return prisma.contrato.findUnique({
@@ -27,7 +35,9 @@ export class TermoRenovacaoRepository {
     });
   }
 
-  async create(data: CreateTermoRenovacaoInput & { idUsuarioEmissor: number; idSetorSolicitante: number | null }) {
+  async create(
+    data: CreateTermoRenovacaoInput & { idUsuarioEmissor: number; idSetorSolicitante: number | null },
+  ) {
     return prisma.termoRenovacao.create({
       data: {
         idContrato: data.idContrato,
@@ -42,9 +52,46 @@ export class TermoRenovacaoRepository {
     });
   }
 
-  async findAll(status?: StatusTermoRenovacao) {
+  async findAll(filtro: FiltroTermoRenovacao = {}) {
+    const where: Prisma.TermoRenovacaoWhereInput = {};
+
+    if (filtro.status) {
+      where.status = filtro.status;
+    }
+
+    if (filtro.idSetor) {
+      where.idSetorSolicitante = filtro.idSetor;
+    }
+
+    if (filtro.escopo) {
+      const or: Prisma.TermoRenovacaoWhereInput[] = [
+        { idUsuarioEmissor: filtro.escopo.idUsuario },
+      ];
+      if (filtro.escopo.idSetor != null) {
+        or.push({ idSetorSolicitante: filtro.escopo.idSetor });
+      }
+      where.OR = or;
+    }
+
+    if (filtro.busca) {
+      const busca = filtro.busca.trim();
+      const idNumero = Number(busca);
+      const buscaOu: Prisma.TermoRenovacaoWhereInput[] = [
+        { justificativa: { contains: busca, mode: "insensitive" } },
+        { parecerLicitacao: { contains: busca, mode: "insensitive" } },
+        { contrato: { numero: { contains: busca, mode: "insensitive" } } },
+        { setorSolicitante: { nome: { contains: busca, mode: "insensitive" } } },
+        { setorSolicitante: { sigla: { contains: busca, mode: "insensitive" } } },
+        { usuarioEmissor: { nome: { contains: busca, mode: "insensitive" } } },
+      ];
+      if (Number.isInteger(idNumero) && idNumero > 0) {
+        buscaOu.push({ id: idNumero });
+      }
+      where.AND = [...((where.AND as Prisma.TermoRenovacaoWhereInput[]) ?? []), { OR: buscaOu }];
+    }
+
     return prisma.termoRenovacao.findMany({
-      where: status ? { status } : undefined,
+      where,
       include: termoInclude,
       orderBy: { dataEmissao: "desc" },
     });
